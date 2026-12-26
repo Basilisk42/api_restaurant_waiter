@@ -20,61 +20,19 @@ public sealed class TableController : ControllerBase
     private readonly ITableBusiness _tableBusiness;
     private readonly IMemoryCache _memoryCache;
     private readonly IDistributedCache _distributedCache;
-    private readonly ILogger<ingredientController> _logger;
+    private readonly ILogger<TableController> _logger;
 
     public TableController(
         ITableBusiness tableBusiness,
         IMemoryCache memoryCache,
         IDistributedCache distributedCache,
-        ILogger<ingredientController> logger)
+        ILogger<TableController> logger)
     {
         _tableBusiness = tableBusiness;
         _memoryCache = memoryCache;
         _distributedCache = distributedCache;
         _logger = logger;
     }
-
-    
-    [HttpPost("create-table")]
-    public async Task<ActionResult<TableModel>> CreateTable(
-        [FromBody] TableModel model,
-        CancellationToken cancellationToken)
-    {
-        model.tableid = _tableBusiness.Create(model);
-        _memoryCache.Remove(AllItemsCacheKey);
-        await _distributedCache.RemoveAsync($"table_{model.tableid}", cancellationToken);
-
-        _logger.LogInformation(
-            "Đã nhập thông tin bàn mới {tableid} - {Tablename}, số chỗ: {Tableize}",
-            model.tableid,
-            model.Tablename,
-            model.Tablesize);
-        return Ok(model);
-    }
-
-    [HttpPost("update-table")]
-    public async Task<ActionResult<TableModel>> UpdateTable(
-        [FromBody] TableModel model,
-        CancellationToken cancellationToken)
-    {
-        if (model.tableid == Guid.Empty)
-        {
-            throw new ArgumentException("Mã bàn không được để trống.", nameof(model.tableid));
-        }
-
-        _tableBusiness.Update(model);
-        _memoryCache.Remove(AllItemsCacheKey);
-        await _distributedCache.RemoveAsync($"item_{model.tableid}", cancellationToken);
-
-        _logger.LogInformation(
-            "Đã cập nhật thông tin bàn {tableid} - {Tablename}, số chỗ: {Tableize}",
-            model.tableid,
-            model.Tablename,
-            model.Tablesize);
-        return Ok(model);
-    }
-
-
     [HttpGet("GetAll")]
     public ActionResult<IEnumerable<TableModel>> GetDatabAll()
     {
