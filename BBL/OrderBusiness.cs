@@ -31,6 +31,8 @@ namespace BBL
         public bool Cancel(string id, Guid? employeeid) => _res.Cancel(id, employeeid);
         public List<OrderModel> GetPending(Guid? employeeid) => _res.GetPending(employeeid);
         public OrderModel GetDataByID(string id) => _res.GetDataByID(id);
+        public List<OrderModel> GetHistory(Guid employeeid, DateTime? fromdate, DateTime? todate, string? orderstatus) =>
+            _res.GetHistory(employeeid, fromdate, todate, orderstatus);
 
         // Đơn delivery, take away không đăng ký bàn
         private static void RemoveTableIfNotDineIn(OrderModel model)

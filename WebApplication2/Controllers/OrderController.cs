@@ -39,6 +39,24 @@ public sealed class OrderController : ControllerBase
         return Ok(_orderBusiness.GetPending(employeeid));
     }
 
+    // Tất cả đơn nhân viên đã tạo từ trước đến nay
+    [HttpGet("GetMyOrders")]
+    public ActionResult<IEnumerable<OrderModel>> GetMyOrders(
+        [FromQuery] Guid employeeid,
+        [FromQuery] DateTime? fromdate,
+        [FromQuery] DateTime? todate,
+        [FromQuery] string? orderstatus)
+    {
+        try
+        {
+            return Ok(_orderBusiness.GetHistory(employeeid, fromdate, todate, orderstatus));
+        }
+        catch (SqlException ex) when (IsRuleError(ex))
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
     [HttpGet("GetById/{id}")]
     public ActionResult<OrderModel> GetById(string id)
     {

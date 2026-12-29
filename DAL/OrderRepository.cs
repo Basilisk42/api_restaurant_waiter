@@ -55,6 +55,10 @@ namespace DAL
             _dbHelper.Query<OrderItems>("sp_sltorderpending",
                 new { employeeid }, CommandType.StoredProcedure)
                 .Select(row => ToModel(row)).ToList();
+        public List<OrderModel> GetHistory(Guid employeeid, DateTime? fromdate, DateTime? todate, string? orderstatus) =>
+            _dbHelper.Query<OrderItems>("sp_sltorderhistory",
+                new { employeeid, fromdate, todate, orderstatus }, CommandType.StoredProcedure)
+                .Select(row => ToModel(row)).ToList();
         public OrderModel GetDataByID(string id)
         {
             var row = _dbHelper.QueryFirstOrDefault<OrderItems>("sp_sltorderdetail",
